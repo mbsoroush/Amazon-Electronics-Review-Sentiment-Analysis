@@ -1,4 +1,4 @@
-# ⭐ Sentiment Analysis of Amazon Electronics Reviews
+# ✒️ Sentiment Analysis of Amazon Electronics Reviews
 
 A supervised NLP project that predicts the **1–5 star rating of an Amazon Electronics review from its text**. It works on 838,944 labelled reviews with a heavily skewed rating mix (55% are five stars) and a 20,000-review unlabelled test file whose class mix looks very different from training. The project explores the reviews, builds a domain-specific FastText lexicon to measure warranty satisfaction per product, and then compares a TF-IDF baseline with fine-tuned **RoBERTa** and **DeBERTa-v3**, an ensemble of the two, and a stacking step with reviewer and product features. The final model, a **RoBERTa + DeBERTa ensemble, reaches 0.695 micro-F1 on a balanced validation set**, and 97.6% of its predictions are within one star of the true rating.
 
