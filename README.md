@@ -1,4 +1,4 @@
-# ✒️ Sentiment Analysis of Amazon Electronics Reviews
+# 🛒 Amazon Electronics Review Sentiment Analysis
 
 A supervised NLP project that predicts the **1–5 star rating of an Amazon Electronics review from its text**. It works on 838,944 labelled reviews with a heavily skewed rating mix (55% are five stars) and a 20,000-review unlabelled test file whose class mix looks very different from training. The project explores the reviews, builds a domain-specific FastText lexicon to measure warranty satisfaction per product, and then compares a TF-IDF baseline with fine-tuned **RoBERTa**, **ELECTRA** and **DeBERTa-v3** (base and large), blends of these models, and a stacking step with reviewer and product features. The final model, an **average of DeBERTa-v3-large and DeBERTa-v3-base (trained on more data), reaches 0.703 micro-F1 on a balanced validation set**, and 97.7% of its predictions are within one star of the true rating. Model size gave the largest single gain; ensembling and reviewer/product features added little.
 
@@ -10,11 +10,11 @@ A supervised NLP project that predicts the **1–5 star rating of an Amazon Elec
 ![scikit-learn](https://img.shields.io/badge/Library-scikit--learn-F7931E?style=flat-square)
 ![Task](https://img.shields.io/badge/Task-5--Class%20Text%20Classification-6A5ACD?style=flat-square)
 
-## 📦 Dataset
+## Dataset
 
 The data is hosted on Kaggle and is not stored in this repository:
 
-👉 [Amazon Electronics Reviews on Kaggle](https://www.kaggle.com/datasets/mbsoroush/amazon-electronics-reviews) (`train_data.csv`, `test_data.csv`, `title_brand.csv`)
+[Amazon Electronics Reviews on Kaggle](https://www.kaggle.com/datasets/mbsoroush/amazon-electronics-reviews) (`train_data.csv`, `test_data.csv`, `title_brand.csv`)
 
 | File | Rows | Content |
 |------|:----:|---------|
@@ -32,7 +32,7 @@ Every review has a `summary`, the full `reviewText`, helpful `vote`s, a `verifie
 
 The test file looks different: a first model trained on the natural distribution predicted only about 24% five-star reviews on it, against 55% in training. That mismatch shapes how the training and validation sets are built (see below).
 
-## 🔄 Workflow
+## Workflow
 
 1. **Cleaning:** ratings become integers, helpful votes become numbers, and missing text fields are filled. Rows are never dropped from the test set, so the prediction file keeps its row order.
 2. **EDA:** rating distribution, word clouds per sentiment with a log-odds comparison of the words that actually separate positive from negative, top reviewers by helpful votes, review length, best-rated products, top brands, and rating trends over time.
@@ -45,7 +45,7 @@ The test file looks different: a first model trained on the natural distribution
 9. **Evaluation:** micro-F1 (the main metric), macro-F1, per-class scores, a confusion matrix, "within one star" accuracy, mean absolute error, and an analysis of the most confident mistakes.
 10. **Prediction:** the final predictions come from the final blend and are written to `submission_2q.csv` on the original 1–5 scale.
 
-## 🔍 What the Reviews Show
+## What the Reviews Show
 
 | Finding | Value |
 |---------|-------|
@@ -56,11 +56,11 @@ The test file looks different: a first model trained on the natural distribution
 
 Words about the product itself (*battery*, *cable*, *sound*, *quality*) show up in both positive and negative reviews, so frequency alone says little about sentiment. The signal is in the words that differ: *worst*, *refund*, *garbage*, *worthless* lean negative, while *exceeded*, *superb*, *pleasantly*, *versatile* lean positive. For the same reason the models keep stop words and negations such as *not*, *no*, and *never*.
 
-### 🛡️ Warranty satisfaction with FastText
+### Warranty satisfaction with FastText
 
 A plain search for "warranty" or "guarantee" finds 17,078 reviews. The FastText-based lexicon (24 terms, including typos like *warrenty*, *waranty*, and *guarentee*) finds **18,412**, which is 1,334 more. Across 170 products with at least 10 warranty-related reviews, the mean rating ranges from about 5.0 (Syncwire) and 4.8 (Anker) at the top down to about 1.1 (Lexar) and 1.3 (NETGEAR) at the bottom.
 
-## 📊 Results
+## Results
 
 All scores are on the balanced validation set (3,000 reviews per class). On a balanced set, accuracy equals the mean per-class recall.
 
@@ -75,7 +75,7 @@ All scores are on the balanced validation set (3,000 reviews per class). On a ba
 | Ensemble RoBERTa + DeBERTa-v3-base | averaged probabilities (0.7 DeBERTa) | 0.695 | 0.695 |
 | **Final blend: DeBERTa-v3-large + DeBERTa-v3-base (265k)** | **averaged probabilities** | **0.703** | **0.703** |
 
-### 🧪 What the experiments showed
+### What the experiments showed
 
 | Change | Effect on micro-F1 | Verdict |
 |--------|:------------------:|---------|
@@ -90,7 +90,7 @@ All scores are on the balanced validation set (3,000 reviews per class). On a ba
 
 Retraining RoBERTa with the same settings gave 0.6854 instead of 0.6839, so differences of about 0.2 points or less are noise. Two findings are worth stating plainly: the metadata idea (how generous a reviewer is) did **not** help, and once the large model was included, ensembling barely helped either. About **20% of the validation reviews are wrong for all five models**, which points to label noise rather than missing model capacity.
 
-### ⚖️ Why class balance matters
+### Why class balance matters
 
 | Setup | Micro F1 | Macro F1 |
 |-------|:--------:|:--------:|
@@ -99,7 +99,7 @@ Retraining RoBERTa with the same settings gave 0.6854 instead of 0.6839, so diff
 
 On the natural distribution the numbers look better, but they are inflated by the 55% share of five-star reviews, and the macro-F1 shows that the minority classes are poorly recognised. Training and validating on a class-balanced sample matches the roughly balanced test file, and the final model's test predictions are about 20% per class.
 
-### 🏆 Final model: DeBERTa-v3-large + DeBERTa-v3-base blend
+### Final model: DeBERTa-v3-large + DeBERTa-v3-base blend
 
 | Stars | Precision | Recall | F1 |
 |:-----:|:---------:|:------:|:--:|
@@ -111,7 +111,7 @@ On the natural distribution the numbers look better, but they are inflated by th
 
 **97.7%** of the predictions are within one star of the true rating, with a mean absolute error of 0.32 stars. Five and one stars are recognised best, while two and three stars are the hardest, because the boundary between neighbouring ratings is subjective. The most confident large mistakes are mostly reviews whose text contradicts their rating (for example a five-star review that says not to buy) or mixed reviews that praise one aspect and criticise another.
 
-## ⚠️ Limitations and Next Steps
+## Limitations and Next Steps
 
 - The test file has no labels, so the true test score cannot be measured here. Its predicted class mix suggests it is roughly balanced.
 - Every choice (models, blend weights, the final blend) was made on the same 15,000 validation reviews, so the validation scores are slightly optimistic. A fresh held-out split would be needed for a paper-quality estimate.
@@ -120,7 +120,7 @@ On the natural distribution the numbers look better, but they are inflated by th
 - Ratings are ordered, but cross-entropy treats the classes as unrelated. Ordinal or regression-style losses could reduce errors of two or more stars.
 - Not tried: further seeds or longer training of the large model, other large encoders, further pre-training on the review corpus, product title and brand as extra input, cleaning noisy training labels, and a language-model classifier with LoRA.
 
-## 📁 Repository Structure
+## Repository Structure
 
 ```
 AmazonElectronicsReviewSentiment/
@@ -133,7 +133,7 @@ AmazonElectronicsReviewSentiment/
 └── README.md
 ```
 
-## 🚀 Getting Started
+## Getting Started
 
 The notebooks were built and run on **Kaggle** with two T4 GPUs and internet access (needed to download the pretrained models), and the simplest way to reproduce them is to open the [Kaggle notebook](https://www.kaggle.com/code/mbsoroush/amazon-electronics-review-sentiment-analysis) and run it there. The saved results of the other notebooks are not part of this repository.
 
@@ -169,7 +169,7 @@ To run locally instead:
 
 **The experiment notebooks** in `notebooks/` each train one model and save its predictions (`*_val_logits.npy`, `*_test_logits.npy`). Each has a `QUICK` switch for a short pipeline test (about 20 to 30 minutes) before the real run (about 3 to 8 hours on 2 × T4, depending on the model). **The final blend notebook** needs those saved predictions as input, so run the experiment notebooks first. In the main notebook the final-blend cells are skipped on a re-run (`RUN_BLEND = False`) and their saved outputs are kept.
 
-## 🎯 Learning Objectives
+## Learning Objectives
 
 - Explore a large review dataset and find which words actually separate positive from negative sentiment
 - Handle a strongly imbalanced multi-class problem and notice a train/test distribution mismatch
@@ -177,3 +177,7 @@ To run locally instead:
 - Fine-tune transformer models (RoBERTa, ELECTRA, DeBERTa-v3) for text classification on limited GPU time
 - Compare model size, extra data, ensembling and extra features fairly, with a paired bootstrap, and report the changes that did not help
 - Evaluate beyond accuracy with macro-F1, per-class scores, confusion matrices, and error analysis
+
+## License
+
+This project is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0). See the [LICENSE](LICENSE) file for details.
